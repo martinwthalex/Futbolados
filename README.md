@@ -45,6 +45,8 @@ La configuración web de Firebase **no es un secreto**: el navegador la necesita
 
 - **Reglas de Firestore** (`firestore.rules`): cada jugador solo puede leer y crear su propio perfil; la puntuación solo la escribe su dueño, debe ser un entero entre 0 y 115, solo puede subir, y el nombre y el avatar tienen que coincidir con su perfil (nadie puede suplantar a otro). Todo lo demás está cerrado.
 - **Sin XSS en el ranking**: los nombres y avatares se pintan con `textContent` y nodos DOM, nunca con `innerHTML`, y solo se aceptan los avatares del juego.
+- **App Check con reCAPTCHA Enterprise**: Firestore y Auth solo aceptan peticiones que llevan un token emitido para esta web, así que no se pueden usar desde scripts o desde otras webs aunque tengan la configuración.
+- **API key restringida** a los dominios del juego y a las APIs de Firebase que usa.
 - **Content Security Policy** en `index.html`: solo se ejecutan scripts propios y del SDK de Firebase, y solo se conecta con los servicios de Firebase.
 - **Validación de entrada**: nombre de 1 a 20 caracteres y contraseña de 6 como mínimo. El email no se duplica en Firestore.
 
