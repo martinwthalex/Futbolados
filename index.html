@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com; frame-src https://futbolados-b55dd.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Futbolados (By Alema)</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
 
@@ -21,7 +23,7 @@
         
         <form id="login-form">
             <input type="email" id="login-email" placeholder="Email" required>
-            <input type="password" id="login-password" placeholder="Contraseña" required>
+            <input type="password" id="login-password" placeholder="Contraseña" required autocomplete="current-password">
             <button type="submit" id="login-continue-btn">Entrar</button>
         </form>
 
@@ -35,8 +37,8 @@
         
         <form id="register-form">
             <input type="email" id="register-email" placeholder="Email" required>
-            <input type="password" id="register-password" placeholder="Contraseña" required>
-            <input type="text" id="register-name" placeholder="Nombre de usuario" required>
+            <input type="password" id="register-password" placeholder="Contraseña" required minlength="6" autocomplete="new-password">
+            <input type="text" id="register-name" placeholder="Nombre de usuario" required maxlength="20" autocomplete="nickname">
             
             <div id="register-avatar-options">
                 <img class="avatar-option" src="./src/img/avatars/messi.png" data-avatar="avatars/messi.png" alt="Messi">
@@ -126,23 +128,7 @@
     </div>
 
 
-    <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-app.js";
-      import { getFirestore } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
-
-      // Your web app's Firebase configuration
-      const firebaseConfig = {
-        apiKey: "AIzaSyAYPE4cbHey4WctG5X9BiWYTXjpA5gFh1A",
-        authDomain: "futbolados-b55dd.firebaseapp.com",
-        projectId: "futbolados-b55dd",
-        storageBucket: "futbolados-b55dd.firebasestorage.app",
-        messagingSenderId: "316679757078",
-        appId: "1:316679757078:web:e12820b9b20e19834c4437"
-      };
-
-      // Initialize Firebase
-      const app = initializeApp(firebaseConfig);
-    </script>
+    <script type="module" src="./firebase-config.js"></script>
     <script src="./quiz.js"></script>
     <script type="module" src="./ranking.js"></script>
     <script src="./main.js"></script>

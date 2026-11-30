@@ -47,7 +47,6 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
         const userDoc = await getDoc(doc(db, "usuarios", uid));
         if (userDoc.exists()) {
             const data = userDoc.data();
-            console.log("Perfil recuperado:", data);
             localStorage.setItem("nombreJugador", data.nombre);
             localStorage.setItem("avatarJugador", data.avatar);
         } else {
@@ -84,14 +83,19 @@ document.getElementById('register-form').addEventListener('submit', async (e) =>
         return;
     }
 
+    if (!/^[\p{L}\p{N} _.-]{1,20}$/u.test(name)) {
+        errorElem.textContent = "El nombre debe tener entre 1 y 20 caracteres (letras, números, espacios, _ . -).";
+        return;
+    }
+
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const uid = userCredential.user.uid;
 
+        // El email ya lo guarda Firebase Auth: no se duplica en Firestore
         await setDoc(doc(db, "usuarios", uid), {
             nombre: name,
-            avatar: avatar,
-            email: email
+            avatar: avatar
         });
 
         localStorage.setItem("nombreJugador", name);
@@ -101,7 +105,13 @@ document.getElementById('register-form').addEventListener('submit', async (e) =>
         if (window.mostrarSeccion) window.mostrarSeccion(menuContainer);
 
     } catch (error) {
-        errorElem.textContent = error.message || "Error al registrar usuario.";
+        const mensajes = {
+            "auth/email-already-in-use": "Ese email ya está registrado.",
+            "auth/invalid-email": "El email no es válido.",
+            "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
+            "auth/too-many-requests": "Demasiados intentos. Prueba más tarde."
+        };
+        errorElem.textContent = mensajes[error.code] || "Error al registrar usuario.";
     }
 });
 

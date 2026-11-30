@@ -436,6 +436,10 @@ h1 {
     background: #222;
 }
 
+#ranking-table img.ranking-avatar {
+    margin-right: 8px;
+}
+
 .ranking-pos {
     color: #ffd600;
     font-size: 0.95em;

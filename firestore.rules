@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// Reglas de seguridad de Firestore para Futbolados.
+// Despliegue: Firebase Console > Firestore Database > Reglas (pegar y Publicar)
+// o con la CLI: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Nombre: 1-20 caracteres, letras, números, espacio, _ . -
+    function validName(n) {
+      return n is string && n.matches('^[\\p{L}\\p{N} _.-]{1,20}$');
+    }
+
+    // Solo los avatares que vienen con el juego
+    function validAvatar(a) {
+      return a is string && a.matches('^src/img/avatars/(messi|cr7|einstein|gandhi)[.]png$');
+    }
+
+    // Perfil de cada jugador: privado, solo lo lee y lo crea su dueño.
+    match /usuarios/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['nombre', 'avatar'])
+        && validName(request.resource.data.nombre)
+        && validAvatar(request.resource.data.avatar);
+      allow update, delete: if false;
+    }
+
+    // Mejor puntuación de cada jugador (una por uid).
+    match /puntuaciones/{uid} {
+      // El ranking solo se ve con sesión iniciada
+      allow read: if signedIn();
+
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['nombre', 'avatar', 'puntos'])
+        // Nombre y avatar deben coincidir con el perfil: nadie puede suplantar a otro
+        && request.resource.data.nombre == get(/databases/$(database)/documents/usuarios/$(uid)).data.nombre
+        && request.resource.data.avatar == get(/databases/$(database)/documents/usuarios/$(uid)).data.avatar
+        // Puntuación entera y dentro de lo posible (hay 115 preguntas)
+        && request.resource.data.puntos is int
+        && request.resource.data.puntos >= 0
+        && request.resource.data.puntos <= 115
+        // Solo se puede mejorar la marca, nunca bajarla ni reescribirla igual
+        && (resource == null || request.resource.data.puntos > resource.data.puntos);
+
+      allow delete: if false;
+    }
+
+    // Todo lo demás, cerrado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

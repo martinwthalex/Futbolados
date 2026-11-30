@@ -30,18 +30,30 @@ Y abrir `http://localhost:8000` (o el puerto que indique el servidor).
 
 ### Usar tu propio Firebase
 
-La configuración de Firebase está en el `<script type="module">` de `index.html`. Para usar un proyecto propio:
+La configuración de Firebase está en `firebase-config.js`. Para usar un proyecto propio:
 
 1. Crea un proyecto en [Firebase](https://console.firebase.google.com/) y añade una app web.
 2. Activa **Authentication → Email/Password** y **Cloud Firestore**.
-3. Sustituye el objeto `firebaseConfig` de `index.html` por el de tu proyecto.
+3. Sustituye el objeto `firebaseConfig` de `firebase-config.js` por el de tu proyecto (y el id de `.firebaserc`).
+4. Publica las reglas de `firestore.rules` (`firebase deploy --only firestore:rules`, o pégalas en *Firestore → Reglas*).
 
-Firestore usa dos colecciones: `usuarios` (nombre y avatar de cada jugador) y `puntuaciones` (mejor puntuación por usuario).
+Firestore usa dos colecciones: `usuarios` (nombre y avatar de cada jugador, privado) y `puntuaciones` (mejor puntuación por usuario, visible en el ranking).
+
+## Seguridad
+
+La configuración web de Firebase **no es un secreto**: el navegador la necesita para conectarse, así que cualquier visitante la puede ver. La protección está en el servidor y en el cliente:
+
+- **Reglas de Firestore** (`firestore.rules`): cada jugador solo puede leer y crear su propio perfil; la puntuación solo la escribe su dueño, debe ser un entero entre 0 y 115, solo puede subir, y el nombre y el avatar tienen que coincidir con su perfil (nadie puede suplantar a otro). Todo lo demás está cerrado.
+- **Sin XSS en el ranking**: los nombres y avatares se pintan con `textContent` y nodos DOM, nunca con `innerHTML`, y solo se aceptan los avatares del juego.
+- **Content Security Policy** en `index.html`: solo se ejecutan scripts propios y del SDK de Firebase, y solo se conecta con los servicios de Firebase.
+- **Validación de entrada**: nombre de 1 a 20 caracteres y contraseña de 6 como mínimo. El email no se duplica en Firestore.
 
 ## Estructura
 
 ```text
-index.html          Pantallas (login, registro, menú, juego, final, ranking) e init de Firebase
+index.html          Pantallas (login, registro, menú, juego, final, ranking) y CSP
+firebase-config.js  Inicialización de Firebase
+firestore.rules     Reglas de seguridad de Firestore
 main.js             Navegación entre pantallas y datos del jugador
 login.js            Registro e inicio de sesión
 quiz.js             Lógica de la partida, temporizador y animaciones en canvas

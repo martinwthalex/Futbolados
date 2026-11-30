@@ -65,24 +65,47 @@ async function cargarRanking() {
   // Mostrar top 10
   for (let i = 0; i < Math.min(TOP_N, ranking.length); i++) {
     const user = ranking[i];
-    const row = tabla.insertRow();
-    if (user.nombre === currentName) row.classList.add("ranking-current");
-    const cellName = row.insertCell(0);
-    const cellPoints = row.insertCell(1);
-    cellName.innerHTML = `<img src="${user.avatar}" width="32" height="32" style="border-radius:50%;vertical-align:middle;margin-right:8px;"> <span>${user.nombre}</span>`;
-    cellPoints.textContent = user.puntos;
+    addRankingRow(tabla, user, user.nombre === currentName, null);
   }
 
   // Si el usuario actual no está en el top 10, añádelo como última fila
   if (currentName && currentIndex >= TOP_N) {
-    const user = ranking[currentIndex];
-    const row = tabla.insertRow();
-    row.classList.add("ranking-current");
-    const cellName = row.insertCell(0);
-    const cellPoints = row.insertCell(1);
-    cellName.innerHTML = `<img src="${user.avatar}" width="32" height="32" style="border-radius:50%;vertical-align:middle;margin-right:8px;"> <span>${user.nombre} <span class="ranking-pos">(#${currentIndex + 1})</span></span>`;
-    cellPoints.textContent = user.puntos;
+    addRankingRow(tabla, ranking[currentIndex], true, currentIndex + 1);
   }
+}
+
+// Solo se aceptan los avatares que vienen con el juego
+const AVATAR_PERMITIDO = /^src\/img\/avatars\/(messi|cr7|einstein|gandhi)\.png$/;
+const AVATAR_POR_DEFECTO = "src/img/avatars/messi.png";
+
+// Construye la fila con nodos DOM y textContent: los datos de Firestore
+// nunca se interpretan como HTML (evita XSS con nombres maliciosos).
+function addRankingRow(tabla, user, isCurrent, position) {
+  const row = tabla.insertRow();
+  if (isCurrent) row.classList.add("ranking-current");
+
+  const cellName = row.insertCell(0);
+  const cellPoints = row.insertCell(1);
+
+  const img = document.createElement("img");
+  img.src = AVATAR_PERMITIDO.test(String(user.avatar)) ? user.avatar : AVATAR_POR_DEFECTO;
+  img.width = 32;
+  img.height = 32;
+  img.alt = "";
+  img.className = "ranking-avatar";
+
+  const name = document.createElement("span");
+  name.textContent = String(user.nombre ?? "Jugador").slice(0, 20);
+
+  if (position !== null) {
+    const pos = document.createElement("span");
+    pos.className = "ranking-pos";
+    pos.textContent = `(#${position})`;
+    name.append(" ", pos);
+  }
+
+  cellName.append(img, " ", name);
+  cellPoints.textContent = Number.isFinite(user.puntos) ? user.puntos : 0;
 }
 
 window.guardarPuntuacion = guardarPuntuacion;
