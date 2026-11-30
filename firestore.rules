@@ -39,7 +39,17 @@ service cloud.firestore {
       // El ranking solo se ve con sesión iniciada
       allow read: if signedIn();
 
-      allow create, update: if isOwner(uid)
+      allow create: if validScore(uid);
+
+      // Solo se puede mejorar la marca, nunca bajarla ni reescribirla igual
+      allow update: if validScore(uid)
+        && request.resource.data.puntos > resource.data.puntos;
+
+      allow delete: if false;
+    }
+
+    function validScore(uid) {
+      return isOwner(uid)
         && request.resource.data.keys().hasOnly(['nombre', 'avatar', 'puntos'])
         // Nombre y avatar deben coincidir con el perfil: nadie puede suplantar a otro
         && request.resource.data.nombre == get(/databases/$(database)/documents/usuarios/$(uid)).data.nombre
@@ -47,11 +57,7 @@ service cloud.firestore {
         // Puntuación entera y dentro de lo posible (hay 115 preguntas)
         && request.resource.data.puntos is int
         && request.resource.data.puntos >= 0
-        && request.resource.data.puntos <= 115
-        // Solo se puede mejorar la marca, nunca bajarla ni reescribirla igual
-        && (resource == null || request.resource.data.puntos > resource.data.puntos);
-
-      allow delete: if false;
+        && request.resource.data.puntos <= 115;
     }
 
     // Todo lo demás, cerrado
